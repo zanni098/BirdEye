@@ -18,7 +18,11 @@ program.name('birdeye').description('One hub, every bird — mission control for
 function openBrowser(url: string): void {
   const command = process.platform === 'win32' ? ['cmd', '/c', 'start', '', url]
     : process.platform === 'darwin' ? ['open', url] : ['xdg-open', url];
-  spawn(command[0] as string, command.slice(1), { stdio: 'ignore', detached: true }).unref();
+  const opener = spawn(command[0] as string, command.slice(1), { stdio: 'ignore', detached: true });
+  opener.once('error', () => {
+    console.warn('Could not open a browser automatically. Open ' + url + ' manually.');
+  });
+  opener.unref();
 }
 
 program.command('up')
